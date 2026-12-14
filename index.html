@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#155eef"><title>StudySmart — Learn smarter</title>
+<meta name="theme-color" content="#155eef"><meta name="description" content="StudySmart helps you plan, practise and understand your school subjects."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>StudySmart — Learn smarter</title>
 <style>
 :root{--blue:#155eef;--navy:#102a56;--pale:#eef4ff;--ink:#17243a;--muted:#64748b;--line:#e5eaf2;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -44,4 +44,5 @@ function getTasks(){try{return JSON.parse(localStorage.getItem('studysmart-tasks
 function renderTasks(){const list=$('tasks'),tasks=getTasks().sort((a,b)=>['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].indexOf(a.day)-['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].indexOf(b.day)||a.time.localeCompare(b.time));list.innerHTML='';if(!tasks.length){list.textContent='No sessions yet. Add your first one above.';return}tasks.forEach((t,i)=>{const row=document.createElement('div');row.className='task';row.textContent=t.day+' • '+t.time+' • '+t.subject+' ('+t.duration+' min)';list.append(row)})}
 $('addTask').onclick=()=>{const subject=$('subject').value.trim();if(!subject){alert('Please enter a subject.');return}const tasks=getTasks();tasks.push({subject,day:$('day').value,time:$('time').value,duration:$('duration').value});localStorage.setItem('studysmart-tasks',JSON.stringify(tasks));$('subject').value='';renderTasks()};
 $('clearTasks').onclick=()=>{if(confirm('Clear all study sessions?')){localStorage.removeItem('studysmart-tasks');renderTasks()}};renderTasks();
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {})); }
 </script></body></html>
