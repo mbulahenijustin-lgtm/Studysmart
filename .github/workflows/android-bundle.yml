@@ -1,5 +1,7 @@
 name: Build StudySmart Android bundle (unsigned)
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
