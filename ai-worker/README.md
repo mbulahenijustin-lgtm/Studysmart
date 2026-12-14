@@ -1,34 +1,39 @@
-# StudySmart AI backend (starter)
+# StudySmart AI backend — free-tier setup
 
-This folder contains a Cloudflare Worker starter for a future in-app AI tutor and quiz generator.
+## Chosen service: Cloudflare Workers AI
 
-## Important status
+Cloudflare currently documents a Workers Free plan allocation of **10,000 Neurons per day** for Workers AI. When the free allocation is exhausted, AI requests stop until the daily reset on the Free plan; do not upgrade or add a payment method. The model selected here is `@cf/zai-org/glm-4.7-flash`, which Cloudflare lists among models available on Workers Free.
 
-- This worker source is committed, but it is **not deployed**.
-- The public StudySmart website does **not** call this worker yet.
-- AI will not work until a parent/guardian helps set up and supervise a provider account, confirms any costs and usage limits, creates the API secret, and deploys the Worker.
-- Do not put an API key in this repository, in the website JavaScript, or in a message/chat.
+Free quotas and model availability can change. Check the official pricing page before activation:
+https://developers.cloudflare.com/workers-ai/platform/pricing/
+
+Model catalog:
+https://developers.cloudflare.com/workers-ai/models/
+
+## Current status
+
+- The Worker code is ready to use Cloudflare's built-in AI binding.
+- No OpenAI API key or other provider API key is needed.
+- The Worker is **not deployed**, and the website is **not yet connected** to it.
+- A parent/guardian must review and manage the Cloudflare account and deployment. Do not create an account by bypassing age rules, add payment details, or upgrade to a paid plan.
+- Keep the Worker on the Free plan. If the free quota is reached, let requests pause until the quota resets.
 
 ## Adult-managed setup
 
-1. A parent/guardian reviews the provider's current pricing, privacy terms, and age/account requirements before creating or using any account.
-2. Create a Cloudflare Worker from `worker.js`.
-3. Set the Worker secret named `OPENAI_API_KEY` in the Cloudflare dashboard's secret/environment settings. Never commit the value.
-4. Keep the Worker endpoint private until the adult has added usage limits, monitoring, and abuse protection. The starter restricts browser origins to the StudySmart Pages domain, but origin checks alone are not authentication or a spending limit.
-5. Test with non-personal school notes and verify the response and provider usage.
-6. Only after adult review should the website be connected to the Worker URL.
+1. A parent/guardian reviews Cloudflare's current terms, privacy information, and free-tier limits.
+2. Create a Worker from `worker.js` in the Cloudflare dashboard.
+3. Add the Workers AI binding named `AI` in the Worker's settings (Settings → Bindings → AI).
+4. Deploy the Worker using the Free plan only. Do not enable a paid plan or paid model.
+5. Test with non-personal school notes and check usage in the Cloudflare dashboard.
+6. After deployment, the adult can provide the public Worker URL so the website can be connected. Never share account passwords or private tokens.
 
 ## Request contract
 
-Send a JSON POST request to the deployed Worker:
+POST JSON to the Worker:
 
 - Tutor: `{"mode":"tutor","text":"Explain photosynthesis in simple steps"}`
 - Quiz: `{"mode":"quiz","text":"Paste school notes here"}`
 
-Successful response: `{"answer":"..."}`
+Success: `{"answer":"..."}`
 
-The Worker limits input to 6,000 characters and uses a fixed model name. Confirm model availability and pricing before enabling it. Add provider-side budget/usage controls; CORS is not a substitute for rate limiting.
-
-## Why this is not switched on yet
-
-StudySmart is a public website. A provider API key must stay on the server, not in the browser. Deploying this starter without adult-managed account setup, usage controls, and testing could expose a secret or create unexpected charges.
+The Worker accepts only tutor/quiz modes, limits input to 6,000 characters, and allows browser requests only from the StudySmart GitHub Pages origin. Origin checks are not full authentication or abuse protection; an adult should monitor usage.
