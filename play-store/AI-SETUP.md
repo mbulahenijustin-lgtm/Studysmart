@@ -1,25 +1,32 @@
 # StudySmart AI setup (adult-assisted)
 
-The public GitHub Pages site cannot safely hold an AI provider key. This repository now includes a starter Cloudflare Worker at `worker/index.js`. It is not active until an adult configures and deploys it.
+The StudySmart website is published, but its in-app AI tutor and quiz generator need a separate Cloudflare Worker. The canonical Worker source is `worker/index.js`.
 
-## Before starting
-- A parent/guardian or other responsible adult must own and manage the Cloudflare account and review its current age, terms, privacy, and AI usage requirements.
-- Check current Workers AI pricing and free-use limits before enabling it. Do not add a payment method or spend money without the adult's approval.
-- Never commit API keys, passwords, account tokens, or private information to GitHub.
+## Adult-managed setup
 
-## Adult setup outline
-1. In an adult-managed Cloudflare account, create a Worker.
-2. Copy the contents of `worker/index.js` into the Worker editor.
-3. Add a Workers AI binding named `AI` to the Worker.
-4. Deploy and test the Worker with a harmless school question.
-5. Review Cloudflare's current CORS, privacy, data-retention, and AI terms before allowing public use.
+1. A parent or guardian must own and manage the Cloudflare account and review the current age, terms, privacy, and usage requirements.
+2. Review current Workers AI pricing, free quotas, and model availability before enabling anything. Do not add a payment method, upgrade, or spend money without the adult's approval.
+3. In the adult-managed Cloudflare dashboard, create a Worker and copy the complete contents of `worker/index.js`.
+4. Add a Workers AI binding named `AI` to the Worker.
+5. Deploy on a plan the adult has reviewed. The Worker currently uses `@cf/zai-org/glm-4.7-flash`; confirm this model is currently available to the account before deployment.
+6. Test with a harmless school question and verify the response in StudySmart.
+7. In StudySmart's Home tab, enter the deployed HTTPS `.workers.dev` URL, save it, and test the connection.
 
 ## Current status
-- This is backend starter code only.
-- The live StudySmart website does not call this Worker yet.
-- No AI account, key, binding, or deployment has been created.
-- The existing local practice tools and ChatGPT handoff remain available.
-- Do not claim StudySmart has live in-app AI until the Worker is configured, connected to the site, tested, and deployed.
 
-## Safety and privacy
-StudySmart is intended for school learning. Do not send names, school details, contact information, passwords, or other personal information. The Worker limits submitted text and asks the model to keep explanations age-appropriate.
+- Worker source is in the repository; it is not deployed by this project.
+- No Cloudflare account, AI binding, or deployed Worker has been configured.
+- The website has a field to save the Worker URL locally on the device.
+- Do not claim in-app AI is active until an adult deploys the Worker, enters its URL, and successfully tests both tutor and quiz requests.
+
+## Request contract
+
+POST JSON to the Worker:
+- Tutor: `{"mode":"tutor","text":"Explain photosynthesis in simple steps"}`
+- Quiz: `{"mode":"quiz","text":"Paste school notes here"}`
+
+The Worker only allows browser requests from the StudySmart GitHub Pages origin, limits text length, and asks for age-appropriate educational responses. Origin restrictions are not authentication or full abuse protection; the adult must monitor usage.
+
+## Privacy
+
+Do not submit names, school names, addresses, contact details, passwords, private messages, or other identifying information. Review Cloudflare's current data handling and retention terms before enabling the service.
