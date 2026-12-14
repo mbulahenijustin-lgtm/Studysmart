@@ -1,0 +1,6 @@
+{
+  "appId": "za.co.studysmart.app",
+  "appName": "StudySmart",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
