@@ -1,55 +1,49 @@
-/**
- * StudySmart AI API — Cloudflare Worker starter.
- *
- * Configure a Cloudflare Workers AI binding named AI in the dashboard.
- * Deploy this Worker only from an adult-managed account.
- * Never put provider secrets in the public GitHub Pages site.
- */
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+const ALLOWED_ORIGIN = "https://mbulahenijustin-lgtm.github.io";
+const MODEL = "@cf/zai-org/glm-4.7-flash";
 
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
-  });
+function cors(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin"
+  };
 }
 
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders });
-    }
-    if (request.method !== "POST") return json({ error: "Use POST." }, 405);
-    if (!env.AI) return json({ error: "AI service is not configured yet." }, 503);
-
-    let body;
-    try { body = await request.json(); }
-    catch { return json({ error: "Request must contain valid JSON." }, 400); }
-
-    const mode = body.mode === "quiz" ? "quiz" : "tutor";
-    const topic = String(body.topic || "").slice(0, 300);
-    const input = String(body.input || "").trim().slice(0, 8000);
-    if (!input) return json({ error: "Add a question or some study notes first." }, 400);
-
-    const system = mode === "quiz"
-      ? "You are StudySmart, a friendly school study coach. Create a short age-appropriate practice quiz only from the supplied notes. Make 5 questions. Do not reveal answers unless explicitly requested. If the notes do not support a question, do not invent facts."
-      : "You are StudySmart, a patient school study tutor. Explain in clear, age-appropriate language, use small steps and one simple example, and finish with 3 practice questions. If the supplied material does not support an answer, say so. Do not ask for personal information.";
+    const origin = request.headers.get("Origin") || "";
+    const headers = { ...cors(origin), "Content-Type": "application/json" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (origin !== ALLOWED_ORIGIN) return new Response(JSON.stringify({ error: "Origin not allowed." }), { status: 403, headers });
+    if (request.method !== "POST") return new Response(JSON.stringify({ error: "Use POST." }), { status: 405, headers });
+    if (!env.AI) return new Response(JSON.stringify({ error: "Free AI binding is not configured yet." }), { status: 503, headers });
 
     try {
-      const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const body = await request.json();
+      const mode = body?.mode;
+      const text = typeof body?.text === "string" ? body.text.trim() : "";
+      if (!["tutor", "quiz"].includes(mode)) return new Response(JSON.stringify({ error: "Choose tutor or quiz mode." }), { status: 400, headers });
+      if (!text || text.length > 6000) return new Response(JSON.stringify({ error: "Enter text between 1 and 6,000 characters." }), { status: 400, headers });
+
+      const instructions = mode === "tutor"
+        ? "You are StudySmart, a patient school study tutor for a young learner. Explain the topic in clear, age-appropriate language. Use short steps, one simple example, and finish with three practice questions. Do not ask for personal information."
+        : "You are StudySmart, a school quiz maker for a young learner. Create five age-appropriate practice questions based only on the supplied notes. Mix multiple-choice and short-answer questions. Put the answer key in a separate final section. Do not ask for personal information.";
+
+      const result = await env.AI.run(MODEL, {
         messages: [
-          { role: "system", content: system },
-          { role: "user", content: (topic ? "Topic: " + topic + "\n" : "") + input },
+          { role: "system", content: instructions },
+          { role: "user", content: text }
         ],
-        max_tokens: 900,
+        max_tokens: 900
       });
-      return json({ answer: result.response || "I couldn't create a response. Please try again." });
+      const answer = result?.response || result?.result || "";
+      if (typeof answer !== "string" || !answer.trim()) {
+        return new Response(JSON.stringify({ error: "The AI did not return an answer. Please try again." }), { status: 502, headers });
+      }
+      return new Response(JSON.stringify({ answer: answer.trim() }), { status: 200, headers });
     } catch {
-      return json({ error: "The AI service is temporarily unavailable. Please try again later." }, 502);
+      return new Response(JSON.stringify({ error: "AI is temporarily unavailable. Try again later." }), { status: 503, headers });
     }
-  },
+  }
 };
