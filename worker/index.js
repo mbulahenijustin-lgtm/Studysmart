@@ -4,7 +4,7 @@ const MODEL = "@cf/zai-org/glm-4.7-flash";
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
   };
@@ -16,7 +16,8 @@ export default {
     const headers = { ...cors(origin), "Content-Type": "application/json" };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (origin !== ALLOWED_ORIGIN) return new Response(JSON.stringify({ error: "Origin not allowed." }), { status: 403, headers });
-    if (request.method !== "POST") return new Response(JSON.stringify({ error: "Use POST." }), { status: 405, headers });
+    if (request.method === "GET") return new Response(JSON.stringify({ ok: true, aiConfigured: Boolean(env.AI) }), { status: 200, headers });
+    if (request.method !== "POST") return new Response(JSON.stringify({ error: "Use GET or POST." }), { status: 405, headers });
     if (!env.AI) return new Response(JSON.stringify({ error: "Free AI binding is not configured yet." }), { status: 503, headers });
 
     try {
