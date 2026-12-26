@@ -97,7 +97,7 @@ export default {
         ],
         max_tokens: 1200
       });
-      const answer = result?.response || result?.result || "";
+      const answer = result?.response || result?.result || result?.choices?.[0]?.message?.content || result?.choices?.[0]?.text || "";
       if (typeof answer !== "string" || !answer.trim()) {
         return jsonResponse({ error: "The AI did not return an answer. Please try again." }, 502, headers);
       }
