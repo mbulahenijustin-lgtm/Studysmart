@@ -24,12 +24,14 @@ export default {
       const body = await request.json();
       const mode = body?.mode;
       const text = typeof body?.text === "string" ? body.text.trim() : "";
-      if (!["tutor", "quiz"].includes(mode)) return new Response(JSON.stringify({ error: "Choose tutor or quiz mode." }), { status: 400, headers });
+      if (!["assistant", "tutor", "quiz"].includes(mode)) return new Response(JSON.stringify({ error: "Choose tutor or quiz mode." }), { status: 400, headers });
       if (!text || text.length > 6000) return new Response(JSON.stringify({ error: "Enter text between 1 and 6,000 characters." }), { status: 400, headers });
 
-      const instructions = mode === "tutor"
-        ? "You are StudySmart, a patient school study tutor for a young learner. Explain the topic in clear, age-appropriate language. Use short steps, one simple example, and finish with three practice questions. Do not ask for personal information."
-        : "You are StudySmart, a school quiz maker for a young learner. Create five age-appropriate practice questions based only on the supplied notes. Mix multiple-choice and short-answer questions. Put the answer key in a separate final section. Do not ask for personal information.";
+      const instructions = mode === "assistant"
+        ? "You are Smart AI, a helpful general-purpose AI assistant for a young learner. Answer a wide range of appropriate questions, explain your reasoning clearly, help with brainstorming and writing, and adapt to the user's level. Be honest when uncertain, do not invent facts, do not ask for passwords or personal information, and keep responses safe, respectful and age-appropriate."
+        : mode === "tutor"
+          ? "You are Smart AI, a patient school study tutor for a young learner. Explain the topic in clear, age-appropriate language. Use short steps, one simple example, and finish with three practice questions. Do not ask for personal information."
+          : "You are Smart AI, a school quiz maker for a young learner. Create five age-appropriate practice questions based only on the supplied notes. Mix multiple-choice and short-answer questions. Put the answer key in a separate final section. Do not ask for personal information.";
 
       const result = await env.AI.run(MODEL, {
         messages: [
