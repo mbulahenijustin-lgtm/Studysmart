@@ -6,7 +6,10 @@ function cors(origin) {
     "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Vary": "Origin"
+    "Vary": "Origin",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
   };
 }
 
@@ -24,11 +27,11 @@ export default {
       const body = await request.json();
       const mode = body?.mode;
       const text = typeof body?.text === "string" ? body.text.trim() : "";
-      if (!["assistant", "tutor", "quiz"].includes(mode)) return new Response(JSON.stringify({ error: "Choose tutor or quiz mode." }), { status: 400, headers });
+      if (!["assistant", "tutor", "quiz"].includes(mode)) return new Response(JSON.stringify({ error: "Choose assistant, tutor or quiz mode." }), { status: 400, headers });
       if (!text || text.length > 6000) return new Response(JSON.stringify({ error: "Enter text between 1 and 6,000 characters." }), { status: 400, headers });
 
       const instructions = mode === "assistant"
-        ? "You are Smart AI, a helpful general-purpose AI assistant for a young learner. Answer a wide range of appropriate questions, explain your reasoning clearly, help with brainstorming and writing, and adapt to the user's level. Be honest when uncertain, do not invent facts, do not ask for passwords or personal information, and keep responses safe, respectful and age-appropriate."
+        ? "You are Smart AI, a helpful general-purpose assistant for a broad audience. Support questions, explanations, planning, brainstorming, writing and learning. Adapt your language to the user's needs, explain clearly, and be honest about uncertainty. Do not invent facts, request passwords, or encourage unsafe, illegal, exploitative or age-restricted activity. Keep responses respectful and suitable for a general audience, including younger users."
         : mode === "tutor"
           ? "You are Smart AI, a patient school study tutor for a young learner. Explain the topic in clear, age-appropriate language. Use short steps, one simple example, and finish with three practice questions. Do not ask for personal information."
           : "You are Smart AI, a school quiz maker for a young learner. Create five age-appropriate practice questions based only on the supplied notes. Mix multiple-choice and short-answer questions. Put the answer key in a separate final section. Do not ask for personal information.";
@@ -38,7 +41,7 @@ export default {
           { role: "system", content: instructions },
           { role: "user", content: text }
         ],
-        max_tokens: 900
+        max_tokens: 1200
       });
       const answer = result?.response || result?.result || "";
       if (typeof answer !== "string" || !answer.trim()) {
