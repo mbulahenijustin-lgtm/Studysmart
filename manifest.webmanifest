@@ -1,12 +1,12 @@
 {
-  "name": "StudySmart",
-  "short_name": "StudySmart",
-  "description": "Plan, practise and understand.",
+  "name": "Smart AI",
+  "short_name": "Smart AI",
+  "description": "Your intelligent AI assistant, tutor, quiz maker and study planner.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f8fc",
-  "theme_color": "#155eef",
+  "background_color": "#f6f7fb",
+  "theme_color": "#101b3f",
   "icons": [
     {
       "src": "./icon.svg",
