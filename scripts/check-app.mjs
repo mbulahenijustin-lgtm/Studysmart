@@ -47,6 +47,15 @@ if (!html.includes('AbortController')) {
   throw new Error('Smart AI request timeout handling is missing.');
 }
 
+const privacy = readFileSync('privacy.html', 'utf8');
+if (!privacy.includes('AI questions and messages') || !privacy.includes('Planner information')) {
+  throw new Error('Smart AI privacy information is incomplete.');
+}
+const serviceWorker = readFileSync('service-worker.js', 'utf8');
+if (!serviceWorker.includes('./privacy.html')) {
+  throw new Error('Smart AI privacy page is not included in the offline app shell.');
+}
+
 const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
 if (manifest.name !== 'Smart AI' || manifest.short_name !== 'Smart AI') {
   throw new Error('The install manifest must use the Smart AI name.');
