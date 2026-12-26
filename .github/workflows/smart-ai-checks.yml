@@ -1,0 +1,20 @@
+name: Smart AI quality checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, studysmart-premium-redesign]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Smart AI
+        run: node scripts/check-app.mjs
