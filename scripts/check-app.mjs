@@ -34,8 +34,14 @@ if (!worker.includes('You are Smart AI')) {
 if (!worker.includes('X-Content-Type-Options') || !worker.includes('Cache-Control')) {
   throw new Error('Smart AI Worker security and cache headers are missing.');
 }
-if (!worker.includes('text.length > 6000')) {
+if (!worker.includes('MAX_TEXT_CHARS = 6000') || !worker.includes('MAX_BODY_BYTES')) {
   throw new Error('Smart AI Worker request-size validation is missing.');
+}
+if (!worker.includes('request.text()') || !worker.includes('application/json')) {
+  throw new Error('Smart AI Worker must validate and safely parse JSON requests.');
+}
+if (!worker.includes('url.pathname !== "/health"')) {
+  throw new Error('Smart AI Worker health endpoint is missing.');
 }
 
 const workerConfig = readFileSync('wrangler.toml', 'utf8');
@@ -71,5 +77,41 @@ const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
 if (manifest.name !== 'Smart AI' || manifest.short_name !== 'Smart AI') {
   throw new Error('The install manifest must use the Smart AI name.');
 }
+
+
+const workerModule = await import('data:text/javascript;base64,' + Buffer.from(worker).toString('base64'));
+const workerFetch = workerModule.default.fetch;
+const allowedOrigin = 'https://mbulahenijustin-lgtm.github.io';
+const makeRequest = (path, method = 'GET', body, origin = allowedOrigin, contentType = 'application/json') => new Request('https://smart-ai-test.workers.dev' + path, {
+  method,
+  headers: { Origin: origin, ...(body === undefined ? {} : { 'Content-Type': contentType }) },
+  ...(body === undefined ? {} : { body })
+});
+const mockAI = { run: async () => ({ response: 'Smart AI test response' }) };
+
+let response = await workerFetch(makeRequest('/health'), { AI: mockAI });
+if (response.status !== 200 || !(await response.json()).aiConfigured) throw new Error('Worker health check failed.');
+
+response = await workerFetch(makeRequest('/health', 'GET', undefined, 'https://untrusted.example'), { AI: mockAI });
+if (response.status !== 403) throw new Error('Worker must reject untrusted origins.');
+
+response = await workerFetch(makeRequest('/api', 'GET'), { AI: mockAI });
+if (response.status !== 404) throw new Error('Worker must return 404 for unknown paths.');
+
+response = await workerFetch(makeRequest('/', 'POST', '{bad json'), { AI: mockAI });
+if (response.status !== 400) throw new Error('Worker must reject malformed JSON.');
+
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'unknown', text: 'Hello' })), { AI: mockAI });
+if (response.status !== 400) throw new Error('Worker must reject unsupported AI modes.');
+
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' }), allowedOrigin, 'text/plain'), { AI: mockAI });
+if (response.status !== 415) throw new Error('Worker must require JSON content type.');
+
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' })), {});
+if (response.status !== 503) throw new Error('Worker must report a missing AI binding clearly.');
+
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' })), { AI: mockAI });
+const successBody = await response.json();
+if (response.status !== 200 || successBody.answer !== 'Smart AI test response') throw new Error('Worker successful AI request smoke test failed.');
 
 console.log('Smart AI checks passed: app and Worker syntax, root deployment config, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
