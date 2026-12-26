@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
-const match = html.match(/<script>([\s\S]*?)<\/script>/);
+const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
 if (!match) throw new Error('Could not find the app JavaScript block.');
 new Function(match[1]);
 
@@ -34,6 +34,14 @@ if (!worker.includes('X-Content-Type-Options') || !worker.includes('Cache-Contro
 if (!worker.includes('text.length > 6000')) {
   throw new Error('Smart AI Worker request-size validation is missing.');
 }
+
+const workerConfig = readFileSync('worker/wrangler.toml', 'utf8');
+for (const setting of ['name = "studysmart"', 'main = "index.js"', 'binding = "AI"']) {
+  if (!workerConfig.includes(setting)) {
+    throw new Error('Cloudflare Worker deployment config is missing: ' + setting);
+  }
+}
+
 if (!html.includes('meta property="og:title"') || !html.includes('name="description"')) {
   throw new Error('Smart AI social preview or search description metadata is missing.');
 }
@@ -61,4 +69,4 @@ if (manifest.name !== 'Smart AI' || manifest.short_name !== 'Smart AI') {
   throw new Error('The install manifest must use the Smart AI name.');
 }
 
-console.log('Smart AI checks passed: app and Worker syntax, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
+console.log('Smart AI checks passed: app and Worker syntax, deployment config, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
