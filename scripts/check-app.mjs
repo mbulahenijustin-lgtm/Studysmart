@@ -37,6 +37,9 @@ if (!worker.includes('X-Content-Type-Options') || !worker.includes('Cache-Contro
 if (!worker.includes('MAX_TEXT_CHARS = 6000') || !worker.includes('MAX_BODY_BYTES')) {
   throw new Error('Smart AI Worker request-size validation is missing.');
 }
+if (!worker.includes('choices?.[0]?.message?.content')) {
+  throw new Error('Smart AI Worker must read chat-completion model responses.');
+}
 if (!worker.includes('request.text()') || !worker.includes('application/json')) {
   throw new Error('Smart AI Worker must validate and safely parse JSON requests.');
 }
@@ -118,6 +121,17 @@ if (response.status !== 503) throw new Error('Worker must report a missing AI bi
 
 response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' })), { AI: mockAI });
 const successBody = await response.json();
+
 if (response.status !== 200 || successBody.answer !== 'Smart AI test response') throw new Error('Worker successful AI request smoke test failed.');
+
+const chatCompletionAI = { run: async () => ({ choices: [{ message: { content: 'Chat completion response works.' } }] }) };
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'tutor', text: 'Explain fractions.' })), { AI: chatCompletionAI });
+const chatBody = await response.json();
+if (response.status !== 200 || chatBody.answer !== 'Chat completion response works.') throw new Error('Worker must extract chat-completion message content.');
+
+const emptyAI = { run: async () => ({ choices: [] }) };
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' })), { AI: emptyAI });
+if (response.status !== 502) throw new Error('Worker must handle empty AI responses safely.');
+
 
 console.log('Smart AI checks passed: app and Worker syntax, root deployment config, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
