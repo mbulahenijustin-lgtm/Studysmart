@@ -63,14 +63,17 @@ if (!html.includes('ArrowRight') || !html.includes('aria-hidden')) {
 if (!html.includes('AbortController')) {
   throw new Error('Smart AI request timeout handling is missing.');
 }
+if (!html.includes('tasks.length>=100') || !html.includes('subject.length>80') || !html.includes('localStorage.setItem')) {
+  throw new Error('Smart AI planner limits and local storage safeguards are missing.');
+}
 
 const privacy = readFileSync('privacy.html', 'utf8');
 if (!privacy.includes('AI questions and messages') || !privacy.includes('Planner information')) {
   throw new Error('Smart AI privacy information is incomplete.');
 }
 const serviceWorker = readFileSync('service-worker.js', 'utf8');
-if (!serviceWorker.includes('./privacy.html')) {
-  throw new Error('Smart AI privacy page is not included in the offline app shell.');
+if (!serviceWorker.includes('./privacy.html') || !serviceWorker.includes('smart-ai-v8')) {
+  throw new Error('Smart AI offline app shell or cache version is out of date.');
 }
 
 const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
@@ -106,6 +109,9 @@ if (response.status !== 400) throw new Error('Worker must reject unsupported AI 
 
 response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' }), allowedOrigin, 'text/plain'), { AI: mockAI });
 if (response.status !== 415) throw new Error('Worker must require JSON content type.');
+
+response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'x'.repeat(17000) })), { AI: mockAI });
+if (response.status !== 413) throw new Error('Worker must reject oversized request bodies.');
 
 response = await workerFetch(makeRequest('/', 'POST', JSON.stringify({ mode: 'assistant', text: 'Hello' })), {});
 if (response.status !== 503) throw new Error('Worker must report a missing AI binding clearly.');
