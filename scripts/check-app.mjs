@@ -38,8 +38,8 @@ if (!worker.includes('text.length > 6000')) {
   throw new Error('Smart AI Worker request-size validation is missing.');
 }
 
-const workerConfig = readFileSync('worker/wrangler.toml', 'utf8');
-for (const setting of ['name = "studysmart"', 'main = "index.js"', 'binding = "AI"']) {
+const workerConfig = readFileSync('wrangler.toml', 'utf8');
+for (const setting of ['name = "studysmart"', 'main = "worker/index.js"', 'binding = "AI"']) {
   if (!workerConfig.includes(setting)) {
     throw new Error('Cloudflare Worker deployment config is missing: ' + setting);
   }
@@ -72,4 +72,4 @@ if (manifest.name !== 'Smart AI' || manifest.short_name !== 'Smart AI') {
   throw new Error('The install manifest must use the Smart AI name.');
 }
 
-console.log('Smart AI checks passed: app and Worker syntax, deployment config, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
+console.log('Smart AI checks passed: app and Worker syntax, root deployment config, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
