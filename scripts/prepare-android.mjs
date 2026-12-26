@@ -6,4 +6,4 @@ await mkdir('www', { recursive: true });
 for (const file of files) {
   await cp(file, `www/${file}`);
 }
-console.log('Prepared StudySmart web files for Android packaging.');
+console.log('Prepared Smart AI web files for Android packaging.');
