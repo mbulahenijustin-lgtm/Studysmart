@@ -1,8 +1,8 @@
 {
-  "name": "studysmart-android",
+  "name": "smart-ai-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Android packaging setup for the StudySmart learning planner",
+  "description": "Android packaging setup for the Smart AI assistant and learning app",
   "scripts": {
     "prepare:web": "node scripts/prepare-android.mjs"
   },
