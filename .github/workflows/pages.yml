@@ -1,4 +1,4 @@
-name: Deploy StudySmart to GitHub Pages
+name: Deploy Smart AI to GitHub Pages
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate StudySmart app
+      - name: Validate Smart AI app
         run: node scripts/check-app.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
