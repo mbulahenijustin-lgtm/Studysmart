@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync('index.html', 'utf8');
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
-if (!match) throw new Error('Could not find the app JavaScript block.');
-new Function(match[1]);
+const scriptStart = html.indexOf('<script>');
+const scriptEnd = html.indexOf('</script>', scriptStart);
+if (scriptStart === -1 || scriptEnd === -1) {
+  throw new Error('Could not find the app JavaScript block.');
+}
+new Function(html.slice(scriptStart + '<script>'.length, scriptEnd));
 
 const requiredIds = [
   'assistantInput', 'sendAssistant', 'clearAssistant',
