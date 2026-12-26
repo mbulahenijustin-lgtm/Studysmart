@@ -28,10 +28,28 @@ if (!worker.includes('["assistant", "tutor", "quiz"]')) {
 if (!worker.includes('You are Smart AI')) {
   throw new Error('Smart AI Worker instructions are missing the app identity.');
 }
+if (!worker.includes('X-Content-Type-Options') || !worker.includes('Cache-Control')) {
+  throw new Error('Smart AI Worker security and cache headers are missing.');
+}
+if (!worker.includes('text.length > 6000')) {
+  throw new Error('Smart AI Worker request-size validation is missing.');
+}
+if (!html.includes('meta property="og:title"') || !html.includes('name="description"')) {
+  throw new Error('Smart AI social preview or search description metadata is missing.');
+}
+if ((html.match(/data-prompt=/g) || []).length < 3) {
+  throw new Error('Smart AI needs at least three example prompts for new users.');
+}
+if (!html.includes('ArrowRight') || !html.includes('aria-hidden')) {
+  throw new Error('Smart AI accessible keyboard tab navigation is missing.');
+}
+if (!html.includes('AbortController')) {
+  throw new Error('Smart AI request timeout handling is missing.');
+}
 
 const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
 if (manifest.name !== 'Smart AI' || manifest.short_name !== 'Smart AI') {
   throw new Error('The install manifest must use the Smart AI name.');
 }
 
-console.log('Smart AI checks passed: app and Worker JavaScript syntax, required controls, AI modes and app branding.');
+console.log('Smart AI checks passed: app and Worker syntax, required controls, AI modes, branding, accessibility, onboarding and request safeguards.');
